@@ -93,8 +93,9 @@ DeciAI/
 │   ├── consistency.py      # CI / CR
 │   ├── llm_service.py      # Ollama client (streaming)
 │   └── pdf_parser.py
-└── utils/
-    └── helpers.py          # CSV / PDF export
+├── utils/
+│   └── helpers.py          # CSV / PDF export
+└── tests/                  # pytest suite
 ```
 
 ## How AHP Works Here
