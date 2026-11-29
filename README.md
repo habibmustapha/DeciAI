@@ -1,93 +1,85 @@
-# AHP Decision Support System
-## Powered by Mistral AI via Ollama
+# DeciAI — AHP Decision Support System with a Local LLM
 
-A full-featured desktop application implementing the **Analytic Hierarchy Process (AHP)** for multi-criteria decision analysis, with an integrated local LLM for AI-assisted criteria generation and result explanation.
+A desktop application that helps you make complex decisions using the **Analytic Hierarchy Process (AHP)**, with a local LLM (Mistral via Ollama) that suggests criteria and explains the results in plain language.
 
----
+🌐 Landing page: [DeciAi-website](https://github.com/habibmustapha/DeciAi-website)
 
 ## Features
 
 | Feature | Description |
 |---|---|
-| 🎯 Goal Input | Define your decision objective |
-| 📋 Criteria | Manual or AI-generated via Mistral |
-| ⚖️ Pairwise Matrices | Saaty 1-9 scale with auto-reciprocals |
-| 📊 AHP Engine | Normalized matrices, eigenvector method |
-| 🔍 Consistency | CI/CR check with Saaty's RI table |
-| 🤖 AI Explanation | Streaming Mistral explanation of results |
-| 💾 Export | CSV matrices + optional PDF report |
+| 🎯 Goal & alternatives | Define the decision and the options to compare |
+| 📋 Criteria | Enter manually or generate them with Mistral |
+| ⚖️ Pairwise matrices | Saaty 1–9 scale with automatic reciprocals |
+| 📊 AHP engine | Column normalization and priority vectors |
+| 🔍 Consistency check | CI / CR with Saaty's Random Index table |
+| 🤖 AI explanation | Streaming, token-by-token explanation of the results |
+| 💾 Export | CSV matrices and optional PDF report |
 
----
+## Tech Stack
 
-## Installation
+- **Language:** Python 3
+- **GUI:** CustomTkinter
+- **Math:** NumPy
+- **LLM:** Mistral running locally through [Ollama](https://ollama.com) (no API key, data stays on your machine)
+- **Reports:** ReportLab
+- **Architecture:** MVVM (Model – View – ViewModel)
+
+## Getting Started
 
 ```bash
+git clone https://github.com/habibmustapha/DeciAI.git
+cd DeciAI
 pip install -r requirements.txt
 ```
 
-For PDF export support:
+Set up the local model (optional — the AHP part works without it):
+
 ```bash
-pip install reportlab
-```
-
----
-
-## Ollama Setup
-
-1. Install Ollama: https://ollama.ai
-2. Pull the Mistral model:
-```bash
+# install Ollama from https://ollama.com, then:
 ollama pull mistral
-```
-3. Start Ollama (it runs in background by default):
-```bash
 ollama serve
 ```
 
----
-
-## Running
+Run the app:
 
 ```bash
-cd ahp_app
 python main.py
 ```
 
----
-
 ## Architecture
 
-```
-ahp_app/
-├── main.py                     # Entry point
-├── view/
-│   ├── main_window.py          # App shell & navigation
-│   ├── goal_view.py            # Step 1: Goal & alternatives
-│   ├── criteria_view.py        # Step 2: Criteria (manual/AI)
-│   ├── matrix_view.py          # Step 3: Pairwise comparisons
-│   └── result_view.py          # Step 4: Results & explanation
+```text
+DeciAI/
+├── main.py                 # Entry point
+├── view/                   # CustomTkinter screens
+│   ├── main_window.py      # App shell & navigation
+│   ├── goal_view.py        # Step 1: goal & alternatives
+│   ├── criteria_view.py    # Step 2: criteria (manual / AI)
+│   ├── matrix_view.py      # Step 3: pairwise comparisons
+│   └── result_view.py      # Step 4: results & AI explanation
 ├── viewmodel/
-│   └── ahp_viewmodel.py        # State orchestrator (MVVM)
+│   └── ahp_viewmodel.py    # State and orchestration
 ├── model/
-│   ├── ahp_model.py            # Data model
-│   └── matrix_model.py         # Matrix helper
+│   ├── ahp_model.py        # Decision data model
+│   └── matrix_model.py     # Matrix helpers
 ├── services/
-│   ├── ahp_engine.py           # AHP math engine
-│   ├── consistency.py          # CI/CR calculator
-│   └── llm_service.py          # Ollama/Mistral client
+│   ├── ahp_engine.py       # AHP calculations
+│   ├── consistency.py      # CI / CR
+│   ├── llm_service.py      # Ollama client (streaming)
+│   └── pdf_parser.py
 └── utils/
-    └── helpers.py              # CSV/PDF export utilities
+    └── helpers.py          # CSV / PDF export
 ```
 
----
+## How AHP Works Here
 
-## AHP Math Summary
+1. **Pairwise comparison:** rate each pair of criteria (and alternatives) on Saaty's 1–9 scale.
+2. **Normalization:** divide each value by its column sum.
+3. **Priority vector:** average each row of the normalized matrix.
+4. **Consistency:** λmax → CI = (λmax − n) / (n − 1) → CR = CI / RI. A CR ≤ 0.10 is acceptable.
+5. **Final score:** weighted sum of alternative priorities × criterion weights.
 
-1. **Pairwise Comparison**: User rates each pair on Saaty's 1-9 scale
-2. **Normalization**: Each element divided by column sum
-3. **Priority Vector**: Row averages of normalized matrix
-4. **Consistency Check**: λmax → CI = (λmax - n)/(n-1) → CR = CI/RI
-5. **Final Score**: Weighted sum of alternative priorities × criterion weights
+## Author
 
-CR ≤ 0.10 indicates acceptable consistency.
-# DeciAI
+**Habib Mustapha** — [GitHub](https://github.com/habibmustapha)
