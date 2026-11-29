@@ -77,6 +77,10 @@ class AHPViewModel:
                 self.model.criteria_matrix,
                 self.model.alt_matrices
             )
+            if results["errors"]:
+                if self.on_error:
+                    self.on_error("; ".join(results["errors"]))
+                return
             self.model.results = results
             if self.on_calculation_complete:
                 self.on_calculation_complete(results)

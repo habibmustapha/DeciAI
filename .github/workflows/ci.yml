@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    name: Tests & lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install numpy requests pytest ruff
+      - run: ruff check --select E9,F63,F7,F82,F401,F811,F841 .
+      - run: pytest -v
+
+  gui-smoke:
+    name: GUI imports (Windows)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Import every module
+        run: python -c "import main, view.main_window, view.goal_view, view.criteria_view, view.matrix_view, view.data_input_view, view.result_view, viewmodel.ahp_viewmodel, utils.helpers; print('all modules import')"

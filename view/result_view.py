@@ -1,6 +1,6 @@
 import customtkinter as ctk
 import numpy as np
-from typing import Callable, Dict, List
+from typing import Callable, List
 
 
 
@@ -162,6 +162,8 @@ class ResultView(ctk.CTkFrame):
 
         criteria = results["criteria"]
         crit_pv = results["criteria_priority_vector"]
+
+        medals = {1: "🥇", 2: "🥈", 3: "🥉"}
 
         for rank, name, score in results["ranking"]:
             row_frame = ctk.CTkFrame(parent, fg_color="#16213e", corner_radius=8)
@@ -457,7 +459,6 @@ class ResultView(ctk.CTkFrame):
 
     def _export_csv(self):
         from tkinter import filedialog
-        import os
         output_dir = filedialog.askdirectory(title="Select output folder for CSV files")
         if output_dir:
             path = self.vm.export_csv(output_dir)

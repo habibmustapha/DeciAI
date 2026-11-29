@@ -466,7 +466,6 @@ class DataInputView(ctk.CTkFrame):
 
         if self.data_table is None:
             return
-        import numpy as np
         n_alt, n_crit = matrix.shape
         for i in range(min(n_alt, self.data_table.n_alt)):
             for j in range(min(n_crit, self.data_table.n_crit)):

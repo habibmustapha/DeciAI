@@ -179,7 +179,7 @@ class GoalView(ctk.CTkFrame):
             )
             self.error_lbl.configure(text="")
 
-        except ImportError as e:
+        except ImportError:
             self._pdf_status.configure(
                 text="camelot-py not installed. Run: pip install camelot-py[cv]",
                 text_color="#e63946")
@@ -221,7 +221,7 @@ class GoalView(ctk.CTkFrame):
         self.error_lbl.configure(text="Generating criteria with AI...")
 
         try:
-            from services.ai_generator import generate_criteria
+            from services.llm_service import generate_criteria
 
             criteria = generate_criteria(goal)
 

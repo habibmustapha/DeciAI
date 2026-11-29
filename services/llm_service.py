@@ -1,5 +1,8 @@
-import requests
+import ast
 import json
+import re
+
+import requests
 from typing import List, Optional, Callable, Dict
 
 
@@ -73,6 +76,9 @@ Reference actual names and numbers. Reply in English only."""
 
 
 class LLMService:
+
+    def generate_criteria(self, goal: str, count: int = 6) -> List[str]:
+        return generate_criteria(goal, count)
 
     def _call_ollama(self, prompt: str, stream: bool = False,
                      on_token: Optional[Callable[[str], None]] = None) -> str:
@@ -156,47 +162,65 @@ One line only. No explanation. No paragraphs."""
         return self._call_ollama(prompt, stream=True, on_token=on_token)
 
 
-def generate_criteria(goal: str):
-    prompt = f"""
-You are an expert in decision making (AHP).
+def parse_criteria(text: str, limit: int = 8) -> List[str]:
+    """Turn the model's reply into a clean list of criterion names.
+
+    The reply is untrusted text, so it is parsed with ast.literal_eval
+    (which only accepts Python literals) and never executed.
+    """
+    text = (text or "").strip()
+
+    match = re.search(r"\[.*?\]", text, re.DOTALL)
+    if match:
+        try:
+            parsed = ast.literal_eval(match.group(0))
+            if isinstance(parsed, list):
+                items = [str(item).strip() for item in parsed if str(item).strip()]
+                return _dedupe(items)[:limit]
+        except (ValueError, SyntaxError):
+            pass
+
+    # Fallback: one criterion per line, e.g. "1. Cost" or "- Quality"
+    items = []
+    for line in text.splitlines():
+        cleaned = re.sub(r"^\s*(?:[-•*]|\d+[.)])\s*", "", line).strip().strip('"\'').strip()
+        if cleaned and len(cleaned) <= 60 and not any(ch in cleaned for ch in "[](){}"):
+            items.append(cleaned)
+    return _dedupe(items)[:limit]
+
+
+def _dedupe(items: List[str]) -> List[str]:
+    seen, result = set(), []
+    for item in items:
+        key = item.lower()
+        if key not in seen:
+            seen.add(key)
+            result.append(item)
+    return result
+
+
+def _criteria_prompt(goal: str, count: int) -> str:
+    return f"""You are an expert in decision making (AHP).
 
 Given this goal:
 "{goal}"
 
-Generate a list of 5 to 8 relevant decision criteria.
+Generate a list of {count} relevant decision criteria.
 
 Rules:
 - Short names (2-4 words)
 - Clear and professional
 - No explanations
-- Return ONLY a Python list
+- Return ONLY a Python list of strings
 
 Example:
 ["Cost", "Quality", "Delivery Time"]
-
-Now generate:
 """
 
-    response = requests.post(
-        OLLAMA_URL,
-        json={
-            "model": MODEL,
-            "prompt": prompt,
-            "stream": False
-        }
-    )
 
-    data = response.json()
-    text = data.get("response", "")
-
-    try:
-        # Convert string list → Python list
-        criteria = eval(text)
-        if isinstance(criteria, list):
-            return criteria
-    except:
-        pass
-
-    # fallback parsing
-    lines = [l.strip("-• ").strip() for l in text.split("\n") if l.strip()]
-    return lines[:8]
+def generate_criteria(goal: str, count: int = 6) -> List[str]:
+    """Ask the local model for criteria. Raises RuntimeError if Ollama is unavailable."""
+    reply = LLMService()._call_ollama(_criteria_prompt(goal, count))
+    if reply.startswith("[ERROR]"):
+        raise RuntimeError(reply.replace("[ERROR] ", ""))
+    return parse_criteria(reply, limit=max(count, 2))

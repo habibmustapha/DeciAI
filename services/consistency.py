@@ -14,7 +14,7 @@ class ConsistencyChecker:
 
     def compute_lambda_max(self, matrix: np.ndarray, priority_vector: np.ndarray) -> float:
 
-        n = matrix.shape[0]
+        matrix.shape[0]
         weighted_sum = matrix @ priority_vector
         pv_safe = np.where(priority_vector == 0, 1e-10, priority_vector)
         ratios = weighted_sum / pv_safe

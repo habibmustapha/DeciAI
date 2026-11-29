@@ -1,8 +1,12 @@
 # DeciAI — AHP Decision Support System with a Local LLM
 
+[![CI](https://github.com/habibmustapha/DeciAI/actions/workflows/ci.yml/badge.svg)](https://github.com/habibmustapha/DeciAI/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+![Tests](https://img.shields.io/badge/tests-31%20passing-brightgreen)
+
 A desktop application that helps you make complex decisions using the **Analytic Hierarchy Process (AHP)**, with a local LLM (Mistral via Ollama) that suggests criteria and explains the results in plain language.
 
-🌐 Landing page: [DeciAi-website](https://github.com/habibmustapha/DeciAi-website)
+🌐 Landing page: [DeciAi-website](https://github.com/habibmustapha/DeciAi-website) · ⬇️ [Download for Windows](https://github.com/habibmustapha/DeciAI/releases/latest)
 
 ## Features
 
@@ -25,7 +29,11 @@ A desktop application that helps you make complex decisions using the **Analytic
 - **Reports:** ReportLab
 - **Architecture:** MVVM (Model – View – ViewModel)
 
-## Getting Started
+## Download
+
+Get `DeciAI.exe` from the [latest release](https://github.com/habibmustapha/DeciAI/releases/latest). It's built automatically by GitHub Actions from the tagged source.
+
+## Run From Source
 
 ```bash
 git clone https://github.com/habibmustapha/DeciAI.git
@@ -46,6 +54,23 @@ Run the app:
 ```bash
 python main.py
 ```
+
+## Tests
+
+```bash
+pip install pytest
+pytest -v
+```
+
+31 unit tests cover the AHP math and the LLM integration:
+
+- **Priority vectors:** recovers the exact weights from a perfectly consistent matrix
+- **Consistency:** CR = 0 for consistent judgements, CR > 0.10 for circular preferences (A > B > C > A), Saaty's Random Index table
+- **End to end:** a full job-choice decision ranks the expected alternative
+- **LLM safety:** model replies are parsed with `ast.literal_eval` and never executed. A test checks that an injected payload doesn't run
+- **Offline behaviour:** clear errors when Ollama isn't running (network calls are mocked)
+
+CI runs the tests and a linter on every push, and imports every GUI module on Windows.
 
 ## Architecture
 

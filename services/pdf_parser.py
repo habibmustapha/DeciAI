@@ -1,4 +1,3 @@
-import re
 from typing import Optional, Tuple, List
 import numpy as np
 
@@ -40,7 +39,6 @@ def extract_from_pdf(
         if len(tables) == 0:
             return None
 
-        import pandas as pd
         df = tables[0].df
 
         df.columns = df.iloc[0]

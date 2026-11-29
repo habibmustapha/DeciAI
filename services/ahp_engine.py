@@ -9,7 +9,7 @@ class AHPEngine:
 
     def normalize_matrix(self, matrix: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
 
-        n = matrix.shape[0]
+        matrix.shape[0]
         col_sums = matrix.sum(axis=0)
         col_sums = np.where(col_sums == 0, 1e-10, col_sums)
         normalized = matrix / col_sums
@@ -87,7 +87,9 @@ class AHPEngine:
             ci_a, cr_a, lmax_a = self.consistency_checker.compute_cr(matrix, alt_pv)
             results["alt_consistencies"][crit] = {"CI": ci_a, "CR": cr_a, "lambda_max": lmax_a}
 
-        if alt_priorities:
+        # Only score when every criterion has a matrix; otherwise the
+        # weights and priority vectors would no longer line up.
+        if alt_priorities and len(alt_priorities) == len(criteria):
             scores = self.compute_weighted_scores(crit_pv, alt_priorities)
             results["weighted_scores"] = scores
             results["ranking"] = self.rank_alternatives(alternatives, scores)

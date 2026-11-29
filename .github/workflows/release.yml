@@ -1,0 +1,33 @@
+name: Release
+
+# Push a tag like v1.0.0 to build the Windows app and publish a GitHub release.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt pyinstaller
+      - name: Run tests
+        run: pytest -q
+      - name: Build executable
+        run: pyinstaller --noconfirm --onefile --windowed --name DeciAI --collect-data customtkinter main.py
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/DeciAI.exe
+          generate_release_notes: true
+          body: |
+            Windows build of DeciAI.
+
+            1. Download `DeciAI.exe` and run it (Windows may show a SmartScreen warning because the app is not code-signed: click "More info" → "Run anyway").
+            2. Optional: install [Ollama](https://ollama.com) and run `ollama pull mistral` to enable AI features.
